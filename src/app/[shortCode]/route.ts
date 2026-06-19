@@ -3,6 +3,8 @@ import { db } from '@/db';
 import { links } from '@/db/schema';
 import { eq, sql } from 'drizzle-orm';
 
+export const dynamic = 'force-dynamic';
+
 export async function GET(
     req: Request,
     { params }: {params:  Promise<{ shortCode: string }> }
@@ -16,7 +18,7 @@ export async function GET(
     });
 
     if (!link) {
-        // Render a 404 page or redirect to a club fallback page
+        // Render a 404 page
         return NextResponse.redirect(new URL('/oops', req.url));
     }
 
@@ -72,6 +74,6 @@ export async function GET(
     //     status: status
     // }).catch(err => console.error("Failed to log click:", err));
 
-    // 5. Execute Redirect
+    // Execute Redirect
     return NextResponse.redirect(finalDestination);
 }

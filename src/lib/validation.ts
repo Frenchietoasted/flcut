@@ -22,11 +22,11 @@ export function isAliasAllowed(alias: string): { allowed: boolean; reason?: stri
     }
 
     // Check if the alias CONTAINS profanity
-    for (const badWord of PROFANITY_LIST) {
-        if (normalizedAlias.includes(badWord)) {
-            return { allowed: false, reason: "This alias contains restricted language." };
-        }
-    }
+    // for (const badWord of PROFANITY_LIST) {
+    //     if (normalizedAlias.includes(badWord)) {
+    //         return { allowed: false, reason: "This alias contains restricted language." };
+    //     }
+    // }
 
     return { allowed: true };
 }

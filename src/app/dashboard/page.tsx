@@ -5,11 +5,10 @@ import { eq, desc } from "drizzle-orm";
 import Link from "next/link";
 
 export default async function DashboardPage() {
-  // 1. Await the cookies object (Next.js 15+ requirement)
   const cookieStore = await cookies();
   const deviceId = cookieStore.get("flcut_device_id")?.value;
 
-  // 2. Fetch the user's links if they have a device ID
+  //Fetch the user's links
   const userLinks = deviceId
     ? await db.query.links.findMany({
         where: eq(links.userId, deviceId),

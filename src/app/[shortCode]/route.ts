@@ -8,7 +8,7 @@ export async function GET(
     { params }: {params:  Promise<{ shortCode: string }> }
 ) {
     const { shortCode } = await params;
-    console.log("yoooo")
+    // console.log("yoooo")
 
     // Fetch the link
     const link = await db.query.links.findFirst({
@@ -34,23 +34,22 @@ export async function GET(
         finalDestination = new URL('/expired', req.url).toString(); 
     }
 
-    // 3. Enforce Concurrency Caps
-    // if (status === 'redirected' && link.maxClicks !== null) {
-    //     if (link.currentClicks >= link.maxClicks) {
-    //         status = 'waitlist_attempt';
-    //         finalDestination = new URL('/waitlist', req.url).toString(); // Needs a waitlist UI
-    //     } else {
-    //         // Atomic increment to prevent race conditions under heavy load
-    //         await db.update(links)
-    //             .set({ currentClicks: sql`${links.currentClicks} + 1` })
-    //             .where(eq(links.id, link.id));
-    //     }
-    // } else if (status === 'redirected') {
-    //      // No cap, just increment normally
-    //      await db.update(links)
-    //         .set({ currentClicks: sql`${links.currentClicks} + 1` })
-    //         .where(eq(links.id, link.id));
-    // }
+    if (status === 'redirected' && link.maxClicks !== null) {
+        if (link.currentClicks >= link.maxClicks) {
+            status = 'waitlist_attempt';
+            finalDestination = new URL('/waitlist', req.url).toString(); // Needs a waitlist UI
+        } else {
+            // Atomic increment to prevent race conditions under heavy load
+            await db.update(links)
+                .set({ currentClicks: sql`${links.currentClicks} + 1` })
+                .where(eq(links.id, link.id));
+        }
+    } else if (status === 'redirected') {
+         // No cap, just increment normally
+         await db.update(links)
+            .set({ currentClicks: sql`${links.currentClicks} + 1` })
+            .where(eq(links.id, link.id));
+    }
 
     // // 4. Analytics Logging
     // // Extract headers for unique hashing 

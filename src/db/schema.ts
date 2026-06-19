@@ -20,37 +20,3 @@ export const links = pgTable('links', {
   
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
 });
-
-// export const clicks = pgTable('clicks', {
-//   id: text('id').primaryKey(),
-//   linkId: varchar('link_id', { length: 50 }).notNull().references(() => links.id),
-  
-//   // Storing the SHA-256 hash instead of raw IPs
-//   visitorHash: text('visitor_hash').notNull(),
-  
-//   referrer: text('referrer'),
-//   deviceType: varchar('device_type', { length: 50 }),
-//   country: varchar('country', { length: 50 }),
-  
-//   // Status lets us track if a click was a redirect, a waitlist redirect, or an expired attempt
-//   status: varchar('status', { length: 50 }).notNull().default('redirected'),
-  
-//   clickedAt: timestamp('clicked_at', { withTimezone: true }).defaultNow().notNull(),
-// }, (table) => {
-//   return {
-//     linkIdx: index('link_idx').on(table.linkId),
-//     timeIdx: index('time_idx').on(table.clickedAt),
-//   };
-// });
-
-// // Define relations for easier querying later
-// export const linksRelations = relations(links, ({ many }) => ({
-//   clicks: many(clicks),
-// }));
-
-// export const clicksRelations = relations(clicks, ({ one }) => ({
-//   link: one(links, {
-//     fields: [clicks.linkId],
-//     references: [links.id],
-//   }),
-// }));

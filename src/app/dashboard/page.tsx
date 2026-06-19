@@ -57,36 +57,72 @@ export default async function DashboardPage() {
           </p>
         </div>
       ) : (
-        /* Data Table */
-        <div className="bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
-                <tr>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Short Link
-                  </th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Destination
-                  </th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Clicks
-                  </th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Status
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
-                {userLinks.map((link) => {
-                  const shortUrl = `${baseUrl}/${link.id}`;
-                  const isExpired = link.expiresAt && new Date() > link.expiresAt;
-                  const isPending = link.activatesAt && new Date() < link.activatesAt;
+  
+        <div className="space-y-4">
+          
+          {/* --- MOBILE VIEW: CARDS --- */}
+          <div className="grid grid-cols-1 gap-4 md:hidden">
+            {userLinks.map((link) => {
+              const shortUrl = `${baseUrl}/${link.id}`;
+              const isExpired = link.expiresAt && new Date() > link.expiresAt;
+              const isPending = link.activatesAt && new Date() < link.activatesAt;
+
+              return (
+                <div key={link.id} className="bg-white border border-gray-200 rounded-lg p-4 shadow-sm flex flex-col space-y-3">
+                  <div className="flex items-center justify-between">
+                    <a
+                      href={shortUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-blue-600 hover:text-blue-900 font-mono text-sm font-medium truncate"
+                    >
+                      /{link.customAlias || link.id}
+                    </a>
+                    {isExpired ? (
+                      <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">Expired</span>
+                    ) : isPending ? (
+                      <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">Pending</span>
+                    ) : (
+                      <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">Active</span>
+                    )}
+                  </div>
                   
-                  return (
-                    <tr key={link.id} className="hover:bg-gray-50 transition-colors">
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="flex items-center">
+                  <div className="text-sm text-gray-500 truncate" title={link.originalUrl}>
+                    {link.originalUrl}
+                  </div>
+                  
+                  <div className="flex items-center justify-between text-xs text-gray-500 pt-2 border-t border-gray-100">
+                    <span className="font-medium text-gray-900">
+                      {link.currentClicks} {link.maxClicks && `/ ${link.maxClicks}`} clicks
+                    </span>
+                    <span>{new Date(link.createdAt).toLocaleDateString()}</span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* --- DESKTOP VIEW: TABLE --- */}
+          <div className="hidden md:block bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="min-w-full divide-y divide-gray-200">
+                <thead className="bg-gray-50">
+                  <tr>
+                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Short Link</th>
+                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Destination</th>
+                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Clicks</th>
+                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="bg-white divide-y divide-gray-200">
+                  {userLinks.map((link) => {
+                    const shortUrl = `${baseUrl}/${link.id}`;
+                    const isExpired = link.expiresAt && new Date() > link.expiresAt;
+                    const isPending = link.activatesAt && new Date() < link.activatesAt;
+                    
+                    return (
+                      <tr key={link.id} className="hover:bg-gray-50 transition-colors">
+                        <td className="px-6 py-4 whitespace-nowrap">
                           <a
                             href={shortUrl}
                             target="_blank"
@@ -95,44 +131,40 @@ export default async function DashboardPage() {
                           >
                             /{link.customAlias || link.id}
                           </a>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div className="text-sm text-gray-900 truncate max-w-xs" title={link.originalUrl}>
-                          {link.originalUrl}
-                        </div>
-                        <div className="text-xs text-gray-500 mt-1">
-                          Created {new Date(link.createdAt).toLocaleDateString()}
-                        </div>
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="text-sm font-medium text-gray-900">
-                          {link.currentClicks}
-                          {link.maxClicks && <span className="text-gray-400 font-normal"> / {link.maxClicks}</span>}
-                        </div>
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        {isExpired ? (
-                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
-                            Expired
-                          </span>
-                        ) : isPending ? (
-                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
-                            Pending
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                            Active
-                          </span>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+                        </td>
+                        <td className="px-6 py-4">
+                          <div className="text-sm text-gray-900 truncate max-w-xs" title={link.originalUrl}>
+                            {link.originalUrl}
+                          </div>
+                          <div className="text-xs text-gray-500 mt-1">
+                            Created {new Date(link.createdAt).toLocaleDateString()}
+                          </div>
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap">
+                          <div className="text-sm font-medium text-gray-900">
+                            {link.currentClicks}
+                            {link.maxClicks && <span className="text-gray-400 font-normal"> / {link.maxClicks}</span>}
+                          </div>
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap">
+                          {isExpired ? (
+                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">Expired</span>
+                          ) : isPending ? (
+                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">Pending</span>
+                          ) : (
+                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">Active</span>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
           </div>
+
         </div>
+      
       )}
     </div>
   );

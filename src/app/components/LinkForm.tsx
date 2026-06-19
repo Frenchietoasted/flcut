@@ -69,7 +69,7 @@ export default function LinkForm() {
     }
 
     return (
-        <div className="w-full max-w-md mx-auto p-6 bg-white border border-gray-200 rounded-lg shadow-sm">
+        <div className="w-full max-w md:mx-auto md:p-6 p-3 bg-white border border-gray-200 rounded-lg shadow-sm">
             {/* Note the use of the `action` prop instead of `onSubmit` */}
             <form id="link-form" action={handleAction} className="space-y-4">
                 <div>
@@ -97,8 +97,10 @@ export default function LinkForm() {
                                 Custom Alias
                             </label>
                             <div className="flex rounded-md shadow-sm">
-                                <span className="inline-flex items-center px-3 rounded-l-md border border-r-0 border-gray-300 bg-gray-50 text-gray-500 sm:text-sm">
-                                    flcut.finiteloop.club/
+                                {/* RESPONSIVE PREFIX */}
+                                <span className="inline-flex items-center px-3 rounded-l-md border border-r-0 border-gray-300 bg-gray-50 text-gray-500 text-sm whitespace-nowrap">
+                                    <span className="hidden sm:inline">flcut.finiteloop.club/</span>
+                                    <span className="inline sm:hidden">flcut/</span>
                                 </span>
                                 <input
                                     type="text"

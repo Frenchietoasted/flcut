@@ -39,7 +39,7 @@ export async function GET(
     if (status === 'redirected' && link.maxClicks !== null) {
         if (link.currentClicks >= link.maxClicks) {
             status = 'waitlist_attempt';
-            finalDestination = new URL('/waitlist', req.url).toString(); // Needs a waitlist UI
+            finalDestination = new URL('/waitlist', req.url).toString();
         } else {
             // Atomic increment to prevent race conditions under heavy load
             await db.update(links)

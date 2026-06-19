@@ -115,11 +115,7 @@ export async function createLink(formData: FormData) {
             userId: deviceId, 
         });
     } catch (dbError: any) {
-        if (dbError.code === '23505') {
-            return { error: "This alias is already taken." };
-        }
-        console.error("Database Insert Error:", dbError);
-        return { error: "Internal Server Error" };
+        return { error: "This alias is already taken." };
     }
 
     const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000';
